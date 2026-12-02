@@ -74,20 +74,12 @@
         .rule span:last-child { transform: scaleX(-1); }
         .rule i { width: 7px; height: 7px; transform: rotate(45deg); background: #D4AF62; display: block; }
         .guest-box {
-            margin: 1.4rem 0 1.5rem; padding: 1.1rem .9rem 1.15rem; border-radius: 1.1rem;
+            margin: 1.4rem 0 1.5rem; padding: 1.1rem .9rem 1.2rem; border-radius: 1.1rem;
             background: rgba(228,236,230,.75); border: 1px dashed rgba(212,175,98,.8);
         }
         .to-label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #667369; font-weight: 500; margin: 0 0 .35rem; }
         .to-name { font-size: clamp(1.6rem, 7.5vw, 2rem); font-weight: 600; line-height: 1.15; color: #263C2E; overflow-wrap: anywhere; }
         .to-name.placeholder { color: #819787; font-weight: 500; }
-        .to-input {
-            display: block; width: 100%; box-sizing: border-box; margin-top: .85rem; padding: .7rem 1rem;
-            border-radius: 999px; border: 1px solid rgba(129,151,135,.55); background: #FBFCFA; color: #263C2E;
-            font: 400 16px 'Poppins', sans-serif; text-align: center; outline: none;
-        }
-        .to-input::placeholder { color: #819787; }
-        .to-input:focus { border-color: #D4AF62; box-shadow: 0 0 0 3px rgba(212,175,98,.25); }
-        .to-hint { font-size: 11.5px; color: #667369; margin: .45rem 0 0; }
         .body-text { font-size: 13.5px; line-height: 1.9; color: #263C2E; white-space: pre-line; text-wrap: pretty; }
         .person { font-size: clamp(2rem, 10vw, 2.5rem); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
         .parents { font-size: 12.5px; line-height: 1.7; color: #5C6E57; margin: .3rem 0 0; white-space: pre-line; }
@@ -220,23 +212,11 @@
                 var box = el('div', 'guest-box');
                 box.appendChild(el('div', 'to-label', 'Kepada Yth.'));
                 if (data.guest_name) {
-                    // Link pribadi (/nama-tamu): nama sudah ditentukan pengundang.
+                    // Link pribadi (/nama-tamu): nama diambil dari daftar tamu di admin.
                     box.appendChild(el('div', 'to-name serif', data.guest_name));
                 } else {
-                    // Link umum: tamu boleh mengetik namanya sendiri (hanya tampil di layar, tidak disimpan).
-                    var nameEl = el('div', 'to-name serif placeholder', 'Bapak/Ibu/Saudara/i');
-                    var input = document.createElement('input');
-                    input.type = 'text'; input.className = 'to-input'; input.maxLength = 60;
-                    input.placeholder = 'Ketik nama Anda (opsional)'; input.autocomplete = 'off';
-                    input.setAttribute('aria-label', 'Nama tamu undangan');
-                    input.addEventListener('input', function () {
-                        var v = input.value.trim();
-                        nameEl.textContent = v || 'Bapak/Ibu/Saudara/i';
-                        nameEl.className = 'to-name serif' + (v ? '' : ' placeholder');
-                        document.title = v ? 'Undangan untuk ' + v : baseTitle;
-                    });
-                    box.appendChild(nameEl); box.appendChild(input);
-                    box.appendChild(el('p', 'to-hint', 'Nama hanya tampil di layar ini.'));
+                    // Link umum (tanpa nama tamu): sapaan netral. Nama tamu diatur di admin (tab Tamu & link).
+                    box.appendChild(el('div', 'to-name serif placeholder', 'Bapak/Ibu/Saudara/i'));
                 }
                 hi.appendChild(box);
                 if (s.opening_text) hi.appendChild(el('p', 'body-text', s.opening_text));
