@@ -45,12 +45,14 @@
     </script>
     <style>
         html, body { min-height: 100%; }
+        /* Warna dasar padat: area pantulan saat scroll mentok (Safari/iPhone) ikut hijau tua, bukan putih. */
+        html { background-color: #1B2D21; }
         body {
             margin: 0; color: #F6F3E8; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent;
             background:
                 radial-gradient(70% 40% at 50% 0%, rgba(212,175,98,.16), transparent 70%),
                 radial-gradient(60% 40% at 90% 90%, rgba(101,122,105,.35), transparent 70%),
-                linear-gradient(170deg, #1B2D21 0%, #223729 55%, #1B2D21 100%);
+                linear-gradient(170deg, #1B2D21 0%, #223729 55%, #1B2D21 100%) #1B2D21;
             background-attachment: fixed;
         }
         body.loading #app { visibility: hidden; }
