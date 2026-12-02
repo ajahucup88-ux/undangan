@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1B2D21">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Undangan</title>
+    <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script src="/assets/vendor/supabase.js"></script>
+    <style>
+        body { margin: 0; min-height: 100vh; color: #F6F3E8; font-family: 'Poppins', sans-serif; background: linear-gradient(170deg, #1B2D21 0%, #223729 60%, #1B2D21 100%); background-attachment: fixed; }
+        [hidden] { display: none !important; }
+        .serif { font-family: 'Cormorant Garamond', serif; }
+        .wrap { max-width: 44rem; margin: 0 auto; padding: 1rem 1rem 5rem; }
+        .top { position: sticky; top: 0; z-index: 20; background: rgba(27,45,33,.94); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(212,175,98,.25); }
+        .top .wrap { padding-bottom: .6rem; padding-top: .8rem; }
+        .top h1 { font-size: 1.5rem; font-weight: 600; margin: 0; line-height: 1.1; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+        .tabs { display: flex; gap: .4rem; margin-top: .7rem; overflow-x: auto; }
+        .tab { flex: 1 0 auto; border: 1px solid rgba(212,175,98,.35); background: transparent; color: #D5DDD6; border-radius: 999px; padding: .5rem .95rem; font: 500 13px 'Poppins', sans-serif; cursor: pointer; white-space: nowrap; }
+        .tab.on { background: linear-gradient(135deg, #C9A455, #E6C985); color: #1B2D21; border-color: transparent; }
+        .card { background: #F4F7F4; color: #263C2E; border-radius: 1.25rem; padding: 1.1rem; margin-top: 1rem; box-shadow: 0 18px 40px -22px rgba(0,0,0,.6); }
+        .card h2 { font-size: 1.5rem; font-weight: 600; margin: 0 0 .2rem; line-height: 1.1; }
+        .hint { font-size: 12px; line-height: 1.55; color: #667369; margin: 0 0 .9rem; }
+        label.f { display: block; font-size: 12px; font-weight: 500; color: #4A5E50; margin: .8rem 0 .25rem; }
+        .in { width: 100%; box-sizing: border-box; border: 1px solid #B9C9BC; background: #fff; color: #1B2D21; border-radius: .75rem; padding: .65rem .8rem; font: 400 14px 'Poppins', sans-serif; }
+        .in:focus { outline: 2px solid #D4AF62; outline-offset: 1px; border-color: #D4AF62; }
+        textarea.in { resize: vertical; min-height: 4.5rem; line-height: 1.6; }
+        .grid2 { display: grid; grid-template-columns: 1fr; gap: 0 .8rem; }
+        @media (min-width: 520px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 999px; font: 500 13px 'Poppins', sans-serif; cursor: pointer; text-decoration: none; color: #1B2D21; background: linear-gradient(135deg, #C9A455, #E6C985); }
+        .btn.ghost { background: #E4ECE6; color: #263C2E; }
+        .btn.danger { background: #F6E3DF; color: #8A2E22; }
+        .btn.sm { min-height: 2.1rem; padding: 0 .8rem; font-size: 12px; }
+        .btn[disabled] { opacity: .55; cursor: wait; }
+        .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+        .ev-card { border: 1px solid #C9D6CC; border-radius: 1rem; padding: .9rem; margin-top: .9rem; background: #fff; }
+        .guest { border-top: 1px solid #D5DFD7; padding: .8rem 0; }
+        .guest:first-child { border-top: 0; }
+        .g-name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+        .g-link { font-size: 12px; color: #667369; overflow-wrap: anywhere; margin-top: .1rem; }
+        .badge { display: inline-block; font-size: 10.5px; padding: .1rem .5rem; border-radius: 999px; background: #E6C985; color: #1B2D21; margin-left: .4rem; vertical-align: middle; }
+        .photo { width: 100%; max-height: 14rem; object-fit: cover; border-radius: .9rem; margin-top: .5rem; }
+        #toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 60; background: #263C2E; color: #F6F3E8; border: 1px solid rgba(212,175,98,.5); padding: .65rem 1.1rem; border-radius: 999px; font-size: 13px; max-width: 90vw; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+        .login { max-width: 22rem; margin: 0 auto; padding: 18vh 1.2rem 2rem; }
+        .login .card { margin-top: 1.2rem; }
+        .err { color: #8A2E22; font-size: 12.5px; margin-top: .7rem; min-height: 1.1rem; }
+    </style>
+</head>
+<body>
+    <!-- LOGIN -->
+    <div id="login-view" class="login" hidden>
+        <h1 class="serif" style="font-size:2.2rem;font-weight:600;margin:0;text-align:center">Admin Undangan</h1>
+        <form id="login-form" class="card" autocomplete="on">
+            <label class="f" for="email" style="margin-top:0">Email</label>
+            <input class="in" id="email" type="email" required autocomplete="username">
+            <label class="f" for="password">Kata sandi</label>
+            <input class="in" id="password" type="password" required autocomplete="current-password">
+            <div class="err" id="login-error" role="alert"></div>
+            <button class="btn" type="submit" id="login-btn" style="width:100%;margin-top:.4rem">Masuk</button>
+        </form>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="admin-view" hidden>
+        <header class="top">
+            <div class="wrap">
+                <div class="row">
+                    <h1 class="serif">Admin Undangan</h1>
+                    <div class="row" style="gap:.5rem">
+                        <a class="btn ghost sm" href="/" target="_blank" rel="noopener">Lihat undangan</a>
+                        <button class="btn ghost sm" id="logout-btn" type="button">Keluar</button>
+                    </div>
+                </div>
+                <nav class="tabs" aria-label="Menu">
+                    <button class="tab on" data-tab="info" type="button">Info undangan</button>
+                    <button class="tab" data-tab="events" type="button">Jadwal &amp; lokasi</button>
+                    <button class="tab" data-tab="guests" type="button">Tamu &amp; link</button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="wrap">
+            <!-- INFO -->
+            <section id="tab-info">
+                <form id="settings-form" class="card">
+                    <h2 class="serif">Mempelai &amp; teks</h2>
+                    <p class="hint">Semua isian di sini tampil di undangan. Kosongkan nama orang tua jika tidak ingin ditampilkan.</p>
+                    <label class="f" for="s-title" style="margin-top:0">Judul undangan</label>
+                    <input class="in" id="s-title" maxlength="80">
+                    <div class="grid2">
+                        <div>
+                            <label class="f" for="s-one">Nama mempelai 1 (tampil pertama)</label>
+                            <input class="in" id="s-one" maxlength="80">
+                            <label class="f" for="s-one-p">Orang tua mempelai 1</label>
+                            <textarea class="in" id="s-one-p" rows="3" maxlength="300" placeholder="Putri dari Bapak … &amp; Ibu …"></textarea>
+                        </div>
+                        <div>
+                            <label class="f" for="s-two">Nama mempelai 2</label>
+                            <input class="in" id="s-two" maxlength="80">
+                            <label class="f" for="s-two-p">Orang tua mempelai 2</label>
+                            <textarea class="in" id="s-two-p" rows="3" maxlength="300" placeholder="Putra dari Bapak … &amp; Ibu …"></textarea>
+                        </div>
+                    </div>
+                    <label class="f" for="s-open">Kalimat pembuka</label>
+                    <textarea class="in" id="s-open" rows="4" maxlength="800"></textarea>
+                    <label class="f" for="s-close">Kalimat penutup</label>
+                    <textarea class="in" id="s-close" rows="4" maxlength="800"></textarea>
+                    <label class="f" for="s-wa">Pesan WhatsApp</label>
+                    <textarea class="in" id="s-wa" rows="6" maxlength="1200"></textarea>
+                    <p class="hint" style="margin:.35rem 0 0">Gunakan <b>{nama}</b> untuk nama tamu dan <b>{link}</b> untuk link undangannya.</p>
+
+                    <label class="f">Foto latar sampul (opsional)</label>
+                    <img id="photo-preview" class="photo" alt="Foto latar" hidden>
+                    <div class="actions" style="margin-top:.6rem">
+                        <label class="btn ghost sm" style="cursor:pointer">Pilih foto<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+                        <button class="btn danger sm" id="photo-remove" type="button" hidden>Hapus foto</button>
+                    </div>
+                    <p class="hint" style="margin:.4rem 0 0">JPG, PNG, atau WebP, maksimal 5 MB.</p>
+
+                    <div class="actions"><button class="btn" id="settings-save" type="submit">Simpan</button></div>
+                </form>
+            </section>
+
+            <!-- EVENTS -->
+            <section id="tab-events" hidden>
+                <div class="card">
+                    <h2 class="serif">Jadwal &amp; lokasi</h2>
+                    <p class="hint">Tiap acara punya kartu sendiri di undangan, lengkap dengan peta. Peta dibuat dari nama tempat dan alamat; tombol "Buka di Google Maps" memakai link Maps jika diisi.</p>
+                    <div id="events-list"></div>
+                    <div class="actions"><button class="btn" id="event-add" type="button">+ Tambah acara</button></div>
+                </div>
+            </section>
+
+            <!-- GUESTS -->
+            <section id="tab-guests" hidden>
+                <form id="guest-form" class="card">
+                    <h2 class="serif">Tambah tamu</h2>
+                    <p class="hint">Link dibuat dari nama tamu, misalnya "Bapak Ahmad &amp; Keluarga" menjadi <b>/bapak-ahmad-keluarga</b>. Nama ini yang tampil sebagai "Kepada Yth.".</p>
+                    <div class="grid2">
+                        <div><label class="f" for="g-name" style="margin-top:0">Nama tamu</label><input class="in" id="g-name" required maxlength="120" placeholder="Bapak Ahmad &amp; Keluarga"></div>
+                        <div><label class="f" for="g-phone" style="margin-top:0">Nomor WhatsApp (opsional)</label><input class="in" id="g-phone" inputmode="tel" maxlength="20" placeholder="0812xxxxxxx"></div>
+                    </div>
+                    <div class="actions"><button class="btn" type="submit">Tambah</button></div>
+                    <label class="f" for="g-bulk" style="margin-top:1.2rem">Tambah banyak sekaligus</label>
+                    <textarea class="in" id="g-bulk" rows="4" placeholder="Satu tamu per baris. Nomor boleh ditambahkan setelah tanda |&#10;Bapak Ahmad &amp; Keluarga | 0812xxxxxxx&#10;Ibu Siti"></textarea>
+                    <div class="actions"><button class="btn ghost" id="g-bulk-btn" type="button">Tambah dari daftar</button></div>
+                </form>
+
+                <div class="card">
+                    <div class="row"><h2 class="serif">Daftar tamu <span id="g-count" style="font-size:1rem;color:#667369"></span></h2></div>
+                    <input class="in" id="g-search" type="search" placeholder="Cari nama tamu" style="margin:.5rem 0 .3rem">
+                    <div id="guests-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" role="status" hidden></div>
+
+    <script>
+        const SUPABASE_URL = "https://avdpfpvmjqqjcalpbjrq.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_zmiaqxMQuBojsPXbQx8Q1A_8WoDMUmx";
+        const FALLBACK_BASE_URL = "https://undangan.em2studio.online"; // dipakai bila admin dibuka bukan dari web
+        const BUCKET = "announcement-photos";
+        const RESERVED = ['admin', 'index', '404', 'assets', 'src', 'supabase', 'og'];
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const state = { settings: null, events: [], guests: [] };
+        const $ = (id) => document.getElementById(id);
+
+        /* ---------- util ---------- */
+        function h(tag, props, ...kids) {
+            const n = document.createElement(tag);
+            for (const [k, v] of Object.entries(props || {})) {
+                if (v == null || v === false) continue;
+                if (k === 'class') n.className = v;
+                else if (k === 'text') n.textContent = v;
+                else if (k === 'value') n.value = v;
+                else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+                else n.setAttribute(k, v === true ? '' : v);
+            }
+            kids.flat().forEach((c) => { if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c))); });
+            return n;
+        }
+        let toastTimer;
+        function toast(msg) {
+            const t = $('toast'); t.textContent = msg; t.hidden = false;
+            clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+        }
+        function baseUrl() { return /^https?:$/.test(location.protocol) ? location.origin : FALLBACK_BASE_URL; }
+        function guestLink(g) { return baseUrl() + '/' + g.slug; }
+        function slugify(name) {
+            return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/g, '');
+        }
+        function normalizePhone(raw) {
+            let d = String(raw || '').replace(/\D/g, '');
+            if (!d) return null;
+            if (d.startsWith('0')) d = '62' + d.slice(1);
+            else if (d.startsWith('8')) d = '62' + d;
+            return /^[0-9]{7,15}$/.test(d) ? d : undefined; // undefined = tidak valid
+        }
+        function errText(e) { return (e && (e.message || e.details)) ? (e.message || e.details) : 'terjadi kesalahan'; }
+        async function copyText(text) {
+            try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+                const ta = h('textarea', { value: text, style: 'position:fixed;opacity:0' });
+                document.body.append(ta); ta.select();
+                let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+                ta.remove(); return ok;
+            }
+        }
+        function photoUrl(path) {
+            return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + path.split('/').map(encodeURIComponent).join('/');
+        }
+
+        /* ---------- auth ---------- */
+        function showLogin() { $('admin-view').hidden = true; $('login-view').hidden = false; }
+        async function showAdmin() {
+            $('login-view').hidden = true; $('admin-view').hidden = false;
+            await loadAll();
+        }
+        async function verifyAdmin() {
+            const { data, error } = await sb.rpc('is_admin');
+            return !error && data === true;
+        }
+        $('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = $('login-btn'), err = $('login-error');
+            err.textContent = ''; btn.disabled = true;
+            try {
+                const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+                if (error) { err.textContent = 'Email atau kata sandi salah.'; return; }
+                if (!(await verifyAdmin())) { await sb.auth.signOut(); err.textContent = 'Akun ini bukan admin.'; return; }
+                $('password').value = '';
+                await showAdmin();
+            } finally { btn.disabled = false; }
+        });
+        $('logout-btn').addEventListener('click', async () => { await sb.auth.signOut(); showLogin(); });
+
+        /* ---------- tabs ---------- */
+        document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t === b));
+            ['info', 'events', 'guests'].forEach((n) => { $('tab-' + n).hidden = n !== b.dataset.tab; });
+            window.scrollTo({ top: 0 });
+        }));
+
+        /* ---------- load ---------- */
+        async function loadAll() {
+            const [s, ev, g] = await Promise.all([
+                sb.from('invitation_settings').select('*').eq('id', 1).maybeSingle(),
+                sb.from('invitation_events').select('*').order('sort_order').order('event_date', { nullsFirst: false }).order('created_at'),
+                sb.from('invitation_guests').select('*').order('created_at', { ascending: false })
+            ]);
+            if (s.error || ev.error || g.error) { toast('Gagal memuat data: ' + errText(s.error || ev.error || g.error)); return; }
+            state.settings = s.data; state.events = ev.data || []; state.guests = g.data || [];
+            fillSettings(); renderEvents(); renderGuests();
+        }
+
+        /* ---------- info ---------- */
+        function fillSettings() {
+            const s = state.settings || {};
+            $('s-title').value = s.title || ''; $('s-one').value = s.person_one_name || ''; $('s-two').value = s.person_two_name || '';
+            $('s-one-p').value = s.person_one_parents || ''; $('s-two-p').value = s.person_two_parents || '';
+            $('s-open').value = s.opening_text || ''; $('s-close').value = s.closing_text || ''; $('s-wa').value = s.wa_template || '';
+            const has = !!s.cover_photo_path;
+            $('photo-preview').hidden = !has; $('photo-remove').hidden = !has;
+            if (has) $('photo-preview').src = photoUrl(s.cover_photo_path);
+        }
+        $('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = $('settings-save'); btn.disabled = true;
+            const { error } = await sb.from('invitation_settings').update({
+                title: $('s-title').value.trim(), person_one_name: $('s-one').value.trim(), person_two_name: $('s-two').value.trim(),
+                person_one_parents: $('s-one-p').value.trim(), person_two_parents: $('s-two-p').value.trim(),
+                opening_text: $('s-open').value.trim(), closing_text: $('s-close').value.trim(), wa_template: $('s-wa').value
+            }).eq('id', 1);
+            btn.disabled = false;
+            if (error) { toast('Gagal menyimpan: ' + errText(error)); return; }
+            Object.assign(state.settings, {
+                title: $('s-title').value.trim(), person_one_name: $('s-one').value.trim(), person_two_name: $('s-two').value.trim(),
+                person_one_parents: $('s-one-p').value.trim(), person_two_parents: $('s-two-p').value.trim(),
+                opening_text: $('s-open').value.trim(), closing_text: $('s-close').value.trim(), wa_template: $('s-wa').value
+            });
+            toast('Tersimpan.');
+        });
+        $('photo-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0]; e.target.value = '';
+            if (!file) return;
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast('Format harus JPG, PNG, atau WebP.'); return; }
+            if (file.size > 5 * 1024 * 1024) { toast('Ukuran foto maksimal 5 MB.'); return; }
+            const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+            const path = `announcement/inv-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+            toast('Mengunggah foto…');
+            const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+            if (up.error) { toast('Gagal mengunggah: ' + errText(up.error)); return; }
+            const old = state.settings.cover_photo_path;
+            const { error } = await sb.from('invitation_settings').update({ cover_photo_path: path }).eq('id', 1);
+            if (error) { await sb.storage.from(BUCKET).remove([path]); toast('Gagal menyimpan foto: ' + errText(error)); return; }
+            state.settings.cover_photo_path = path; fillSettings();
+            if (old && old.startsWith('announcement/inv-')) await sb.storage.from(BUCKET).remove([old]);
+            toast('Foto tersimpan.');
+        });
+        $('photo-remove').addEventListener('click', async () => {
+            if (!confirm('Hapus foto latar sampul?')) return;
+            const old = state.settings.cover_photo_path;
+            const { error } = await sb.from('invitation_settings').update({ cover_photo_path: null }).eq('id', 1);
+            if (error) { toast('Gagal menghapus: ' + errText(error)); return; }
+            state.settings.cover_photo_path = null; fillSettings();
+            if (old && old.startsWith('announcement/inv-')) await sb.storage.from(BUCKET).remove([old]);
+            toast('Foto dihapus.');
+        });
+
+        /* ---------- events ---------- */
+        function field(label, input, hint) {
+            return h('div', null, h('label', { class: 'f' }, label), input, hint ? h('p', { class: 'hint', style: 'margin:.3rem 0 0' }, hint) : null);
+        }
+        function eventCard(ev) {
+            const isNew = !ev.id;
+            const i = {
+                title: h('input', { class: 'in', maxlength: 120, value: ev.title || '', placeholder: 'Contoh: Acara Lamaran' }),
+                date: h('input', { class: 'in', type: 'date', value: ev.event_date || '' }),
+                time: h('input', { class: 'in', maxlength: 80, value: ev.time_text || '', placeholder: 'Contoh: 10.00 WIB – selesai' }),
+                order: h('input', { class: 'in', type: 'number', value: String(ev.sort_order ?? 0) }),
+                venue: h('input', { class: 'in', maxlength: 160, value: ev.venue_name || '', placeholder: 'Nama tempat / gedung' }),
+                addr: h('textarea', { class: 'in', rows: 2, maxlength: 400, value: ev.address || '', placeholder: 'Alamat lengkap' }),
+                maps: h('input', { class: 'in', maxlength: 500, value: ev.maps_url || '', placeholder: 'https://maps.app.goo.gl/…' }),
+                notes: h('textarea', { class: 'in', rows: 2, maxlength: 500, value: ev.notes || '', placeholder: 'Catatan, mis. dress code' })
+            };
+            const save = h('button', { class: 'btn sm', type: 'button' }, isNew ? 'Simpan acara' : 'Simpan');
+            const del = h('button', { class: 'btn danger sm', type: 'button' }, isNew ? 'Batal' : 'Hapus');
+            const card = h('div', { class: 'ev-card' },
+                h('div', { class: 'grid2' }, field('Nama acara', i.title), field('Urutan tampil', i.order)),
+                h('div', { class: 'grid2' }, field('Tanggal', i.date), field('Jam', i.time)),
+                field('Nama tempat', i.venue), field('Alamat', i.addr),
+                field('Link Google Maps (opsional)', i.maps, 'Tempel link dari tombol Bagikan di Google Maps.'),
+                field('Catatan (opsional)', i.notes),
+                h('div', { class: 'actions', style: 'margin-top:.8rem' }, save, del));
+            save.addEventListener('click', async () => {
+                const title = i.title.value.trim();
+                if (!title) { toast('Nama acara wajib diisi.'); return; }
+                const maps = i.maps.value.trim();
+                if (maps && !/^https?:\/\//i.test(maps)) { toast('Link Maps harus diawali https://'); return; }
+                const row = {
+                    title, event_date: i.date.value || null, time_text: i.time.value.trim(), venue_name: i.venue.value.trim(),
+                    address: i.addr.value.trim(), maps_url: maps, notes: i.notes.value.trim(), sort_order: parseInt(i.order.value, 10) || 0
+                };
+                save.disabled = true;
+                const res = isNew ? await sb.from('invitation_events').insert(row).select().single()
+                                  : await sb.from('invitation_events').update(row).eq('id', ev.id).select().single();
+                save.disabled = false;
+                if (res.error) { toast('Gagal menyimpan: ' + errText(res.error)); return; }
+                if (isNew) state.events.push(res.data); else state.events[state.events.findIndex((x) => x.id === ev.id)] = res.data;
+                renderEvents(); toast('Acara tersimpan.');
+            });
+            del.addEventListener('click', async () => {
+                if (isNew) { card.remove(); return; }
+                if (!confirm('Hapus acara "' + ev.title + '"?')) return;
+                const { error } = await sb.from('invitation_events').delete().eq('id', ev.id);
+                if (error) { toast('Gagal menghapus: ' + errText(error)); return; }
+                state.events = state.events.filter((x) => x.id !== ev.id);
+                renderEvents(); toast('Acara dihapus.');
+            });
+            return card;
+        }
+        function renderEvents() {
+            const box = $('events-list'); box.replaceChildren();
+            const sorted = [...state.events].sort((a, b) => (a.sort_order - b.sort_order) || String(a.event_date || '').localeCompare(String(b.event_date || '')));
+            if (!sorted.length) box.append(h('p', { class: 'hint' }, 'Belum ada acara. Klik "+ Tambah acara".'));
+            sorted.forEach((ev) => box.append(eventCard(ev)));
+        }
+        $('event-add').addEventListener('click', () => {
+            const next = state.events.reduce((m, e) => Math.max(m, e.sort_order || 0), 0) + 1;
+            const card = eventCard({ sort_order: next });
+            $('events-list').append(card);
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.querySelector('input').focus();
+        });
+
+        /* ---------- guests ---------- */
+        function slugTaken(s) { return RESERVED.includes(s) || state.guests.some((g) => g.slug === s); }
+        async function insertGuest(name, phone) {
+            const base = slugify(name);
+            if (!base) return { error: { message: 'Nama harus memuat huruf atau angka.' } };
+            let slug = base, n = 2;
+            for (let tries = 0; tries < 12; tries++) {
+                while (slugTaken(slug)) slug = base + '-' + n++;
+                const { data, error } = await sb.from('invitation_guests').insert({ name, slug, phone: phone || null }).select().single();
+                if (!error) { state.guests.unshift(data); return { data }; }
+                if (error.code === '23505') { state.guests.push({ slug }); continue; } // slug diambil proses lain
+                return { error };
+            }
+            return { error: { message: 'Gagal membuat link unik.' } };
+        }
+        function waMessage(g) {
+            const tpl = (state.settings && state.settings.wa_template) || 'Kepada Yth. {nama}\n\n{link}';
+            return tpl.split('{nama}').join(g.name).split('{link}').join(guestLink(g));
+        }
+        function guestRow(g) {
+            const nameEl = h('div', { class: 'g-name' }, g.name, g.sent_at ? h('span', { class: 'badge' }, 'Terkirim') : null);
+            const view = h('div', null, nameEl, h('div', { class: 'g-link' }, guestLink(g)),
+                g.phone ? h('div', { class: 'g-link' }, 'WA: +' + g.phone) : null);
+            const copy = h('button', { class: 'btn ghost sm', type: 'button' }, 'Salin link');
+            const wa = h('button', { class: 'btn sm', type: 'button' }, 'Kirim WhatsApp');
+            const open = h('a', { class: 'btn ghost sm', href: '/' + g.slug, target: '_blank', rel: 'noopener' }, 'Lihat');
+            const edit = h('button', { class: 'btn ghost sm', type: 'button' }, 'Ubah');
+            const del = h('button', { class: 'btn danger sm', type: 'button' }, 'Hapus');
+            copy.addEventListener('click', async () => toast((await copyText(guestLink(g))) ? 'Link disalin.' : 'Gagal menyalin link.'));
+            wa.addEventListener('click', async () => {
+                if (!g.phone) {
+                    const raw = prompt('Nomor WhatsApp untuk ' + g.name + ' (contoh 0812xxxxxxx):');
+                    if (raw == null) return;
+                    const p = normalizePhone(raw);
+                    if (!p) { toast('Nomor tidak valid.'); return; }
+                    const { error } = await sb.from('invitation_guests').update({ phone: p }).eq('id', g.id);
+                    if (error) { toast('Gagal menyimpan nomor: ' + errText(error)); return; }
+                    g.phone = p;
+                }
+                window.open('https://wa.me/' + g.phone + '?text=' + encodeURIComponent(waMessage(g)), '_blank', 'noopener');
+                const now = new Date().toISOString();
+                const { error } = await sb.from('invitation_guests').update({ sent_at: now }).eq('id', g.id);
+                if (!error) { g.sent_at = now; renderGuests(); }
+            });
+            edit.addEventListener('click', async () => {
+                const name = prompt('Nama tamu (link tidak berubah):', g.name);
+                if (name == null) return;
+                const clean = name.trim();
+                if (!clean) { toast('Nama tidak boleh kosong.'); return; }
+                const raw = prompt('Nomor WhatsApp (kosongkan jika tidak ada):', g.phone ? '0' + g.phone.replace(/^62/, '') : '');
+                if (raw == null) return;
+                const p = normalizePhone(raw);
+                if (p === undefined) { toast('Nomor tidak valid.'); return; }
+                const { error } = await sb.from('invitation_guests').update({ name: clean, phone: p }).eq('id', g.id);
+                if (error) { toast('Gagal menyimpan: ' + errText(error)); return; }
+                g.name = clean; g.phone = p; renderGuests(); toast('Tersimpan.');
+            });
+            del.addEventListener('click', async () => {
+                if (!confirm('Hapus tamu "' + g.name + '"? Link-nya tidak akan berfungsi lagi.')) return;
+                const { error } = await sb.from('invitation_guests').delete().eq('id', g.id);
+                if (error) { toast('Gagal menghapus: ' + errText(error)); return; }
+                state.guests = state.guests.filter((x) => x.id !== g.id); renderGuests(); toast('Tamu dihapus.');
+            });
+            return h('div', { class: 'guest' }, view, h('div', { class: 'actions', style: 'margin-top:.55rem' }, wa, copy, open, edit, del));
+        }
+        function renderGuests() {
+            const q = $('g-search').value.trim().toLowerCase();
+            const list = state.guests.filter((g) => g.id && (!q || g.name.toLowerCase().includes(q)));
+            const total = state.guests.filter((g) => g.id).length;
+            $('g-count').textContent = total ? '(' + total + ')' : '';
+            const box = $('guests-list'); box.replaceChildren();
+            if (!list.length) { box.append(h('p', { class: 'hint', style: 'margin:.6rem 0 0' }, total ? 'Tidak ada tamu yang cocok.' : 'Belum ada tamu.')); return; }
+            list.forEach((g) => box.append(guestRow(g)));
+        }
+        $('g-search').addEventListener('input', renderGuests);
+        $('guest-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = $('g-name').value.trim();
+            const phone = normalizePhone($('g-phone').value);
+            if (phone === undefined) { toast('Nomor WhatsApp tidak valid.'); return; }
+            const { error } = await insertGuest(name, phone);
+            if (error) { toast('Gagal menambah: ' + errText(error)); return; }
+            $('g-name').value = ''; $('g-phone').value = ''; renderGuests(); toast('Tamu ditambahkan.');
+        });
+        $('g-bulk-btn').addEventListener('click', async () => {
+            const lines = $('g-bulk').value.split('\n').map((l) => l.trim()).filter(Boolean);
+            if (!lines.length) { toast('Daftar masih kosong.'); return; }
+            const btn = $('g-bulk-btn'); btn.disabled = true;
+            let ok = 0; const bad = [];
+            for (const line of lines) {
+                const [rawName, rawPhone] = line.split('|').map((x) => x.trim());
+                const phone = normalizePhone(rawPhone);
+                if (!rawName || phone === undefined) { bad.push(line); continue; }
+                const { error } = await insertGuest(rawName, phone);
+                if (error) bad.push(line); else ok++;
+            }
+            btn.disabled = false;
+            $('g-bulk').value = bad.join('\n');
+            renderGuests();
+            toast(ok + ' tamu ditambahkan' + (bad.length ? ', ' + bad.length + ' baris gagal (masih di kotak)' : '.'));
+        });
+
+        /* ---------- start ---------- */
+        (async function start() {
+            const { data } = await sb.auth.getSession();
+            if (data.session && (await verifyAdmin())) await showAdmin(); else showLogin();
+        })();
+    </script>
+</body>
+</html>

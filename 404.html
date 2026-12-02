@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1B2D21">
+    <title>Undangan Pertunangan</title>
+    <meta name="description" content="Undangan pertunangan. Dengan hormat, kami mengundang Anda untuk hadir.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Undangan Pertunangan">
+    <meta property="og:description" content="Dengan hormat, kami mengundang Anda untuk hadir. Buka tautan untuk melihat jadwal dan lokasi acara.">
+    <meta property="og:image" content="https://undangan.em2studio.online/og.jpg">
+    <meta property="og:locale" content="id_ID">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preload" href="/assets/fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script>
+        /* Mulai ambil data undangan secepat mungkin, sebelum sisa halaman selesai dimuat. */
+        (function () {
+            var SUPABASE_URL = "https://avdpfpvmjqqjcalpbjrq.supabase.co";
+            var SUPABASE_KEY = "sb_publishable_zmiaqxMQuBojsPXbQx8Q1A_8WoDMUmx";
+            var rest = location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+            try { rest = decodeURIComponent(rest); } catch (e) {}
+            rest = rest.toLowerCase();
+            window.__slug = (rest === '' || rest === 'index') ? '' : rest;
+            window.__SB = { url: SUPABASE_URL, key: SUPABASE_KEY };
+            if (rest === 'admin') { location.replace('/admin.html' + location.search + location.hash); return; }
+            window.__inv = fetch(SUPABASE_URL + '/rest/v1/rpc/get_invitation', {
+                method: 'POST',
+                headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_slug: window.__slug || null })
+            }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+            window.__inv.catch(function () {});
+        })();
+    </script>
+    <style>
+        html, body { min-height: 100%; }
+        body {
+            margin: 0; color: #F6F3E8; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent;
+            background:
+                radial-gradient(70% 40% at 50% 0%, rgba(212,175,98,.16), transparent 70%),
+                radial-gradient(60% 40% at 90% 90%, rgba(101,122,105,.35), transparent 70%),
+                linear-gradient(170deg, #1B2D21 0%, #223729 55%, #1B2D21 100%);
+            background-attachment: fixed;
+        }
+        body.loading #app { visibility: hidden; }
+        #gate {
+            position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(60% 50% at 50% 15%, rgba(212,175,98,.16), transparent 70%), #1B2D21;
+            transition: opacity .3s ease;
+        }
+        #gate.hide { opacity: 0; pointer-events: none; }
+        #gate svg { width: 5.25rem; height: 5.25rem; }
+        .wrap { max-width: 28rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+        .script { font-family: 'Great Vibes', 'Cormorant Garamond', cursive; font-weight: 400; }
+        .serif { font-family: 'Cormorant Garamond', serif; }
+        .gold { color: #D4AF62; }
+        .paper {
+            position: relative; overflow: hidden; border-radius: 1.75rem; text-align: center; color: #263C2E;
+            background: linear-gradient(180deg, #FBFCFA, #F2F6F2);
+            box-shadow: 0 30px 60px -20px rgba(0,0,0,.45);
+            border: 1px solid rgba(212,175,98,.35);
+        }
+        .paper .inner { position: relative; z-index: 2; padding: 2rem 1.5rem; }
+        .paper.arch { border-radius: 11rem 11rem 1.75rem 1.75rem; }
+        .paper.arch .inner { padding: 3.25rem 1.75rem 2.25rem; }
+        .cover-photo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; pointer-events: none; }
+        .kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #5C6E57; font-weight: 500; }
+        .title { font-size: clamp(2.7rem, 14vw, 3.4rem); line-height: 1.1; color: #263C2E; margin: .25rem 0 .5rem; overflow-wrap: anywhere; }
+        .rule { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 1rem 0; }
+        .rule span { height: 1px; width: 3rem; background: linear-gradient(90deg, transparent, #819787); }
+        .rule span:last-child { transform: scaleX(-1); }
+        .rule i { width: 7px; height: 7px; transform: rotate(45deg); background: #D4AF62; display: block; }
+        .to-label { font-size: 12px; color: #667369; margin: 1.25rem 0 .2rem; }
+        .to-name { font-size: clamp(1.6rem, 7.5vw, 2rem); font-weight: 600; line-height: 1.15; color: #263C2E; overflow-wrap: anywhere; }
+        .body-text { font-size: 13.5px; line-height: 1.9; color: #263C2E; white-space: pre-line; text-wrap: pretty; }
+        .person { font-size: clamp(2rem, 10vw, 2.5rem); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+        .parents { font-size: 12.5px; line-height: 1.7; color: #5C6E57; margin: .3rem 0 0; white-space: pre-line; }
+        .amp { font-size: 2.2rem; line-height: 1; color: #D4AF62; margin: .6rem 0; }
+        .section-title { font-size: clamp(2.3rem, 11vw, 2.8rem); text-align: center; margin: 2.5rem 0 1rem; color: #F6F3E8; }
+        .ev { margin-bottom: 1rem; }
+        .ev h3 { font-size: 1.7rem; font-weight: 600; margin: 0; line-height: 1.1; }
+        .ev .date { margin-top: .6rem; font-weight: 600; font-size: 14px; }
+        .ev .time { font-size: 13px; color: #5C6E57; margin-top: .15rem; }
+        .ev .venue { margin-top: .9rem; font-weight: 600; font-size: 14px; }
+        .ev .addr { font-size: 12.5px; line-height: 1.7; color: #5C6E57; margin-top: .15rem; white-space: pre-line; }
+        .ev .note { font-size: 12.5px; line-height: 1.7; color: #263C2E; margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed rgba(129,151,135,.6); white-space: pre-line; }
+        .map { margin-top: 1rem; border-radius: 1rem; overflow: hidden; border: 1px solid rgba(129,151,135,.45); background: #E4ECE6; }
+        .map iframe { display: block; width: 100%; height: 12rem; border: 0; }
+        .btn {
+            display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; margin-top: .9rem;
+            border-radius: 999px; font-size: 14px; font-weight: 500; color: #1B2D21; text-decoration: none;
+            background: linear-gradient(135deg, #C9A455, #E6C985); box-shadow: 0 10px 24px -8px rgba(212,175,98,.55);
+        }
+        .btn svg { width: 1.05rem; height: 1.05rem; }
+        .closing { text-align: center; padding: 0 .5rem; }
+        .closing p { font-size: 13.5px; line-height: 1.9; color: #D5DDD6; white-space: pre-line; text-wrap: pretty; }
+        .sign { font-size: clamp(2.4rem, 12vw, 3rem); color: #D4AF62; margin-top: 1rem; overflow-wrap: anywhere; }
+        .msg { min-height: calc(100vh - 4.5rem); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+        .msg .paper { width: 100%; max-width: 22rem; }
+        .msg h2 { font-size: 2rem; font-weight: 600; margin: 0 0 .6rem; line-height: 1.05; }
+        .msg p { font-size: 13px; line-height: 1.6; color: #667369; margin: 0 auto 1.4rem; max-width: 17rem; }
+        .rise { opacity: 0; transform: translateY(14px); animation: rise .8s cubic-bezier(.16,1,.3,1) forwards; }
+        @keyframes rise { to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+    </style>
+</head>
+<body class="loading">
+    <div id="gate" aria-label="Memuat undangan">
+        <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="38" cy="50" r="23" stroke="#D4AF62" stroke-width="2.5"/>
+            <circle cx="58" cy="50" r="23" stroke="#E6C985" stroke-width="2.5"/>
+            <path d="M48 7l5 8-5 8-5-8z" fill="#D4AF62"/>
+        </svg>
+    </div>
+    <main id="app" class="wrap"></main>
+
+    <script>
+        (function () {
+            var app = document.getElementById('app');
+            var SB = window.__SB;
+
+            function el(tag, cls, text) {
+                var n = document.createElement(tag);
+                if (cls) n.className = cls;
+                if (text != null && text !== '') n.textContent = text;
+                return n;
+            }
+            function svgIcon(path) {
+                var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none');
+                s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2');
+                s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+                s.setAttribute('aria-hidden', 'true');
+                var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                p.setAttribute('d', path); s.appendChild(p);
+                return s;
+            }
+            function rule() {
+                var r = el('div', 'rule'); r.setAttribute('aria-hidden', 'true');
+                r.appendChild(el('span')); r.appendChild(el('i')); r.appendChild(el('span'));
+                return r;
+            }
+            function formatDate(d) {
+                if (!d) return '';
+                var dt = new Date(d + 'T00:00:00');
+                if (isNaN(dt)) return '';
+                return dt.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
+            function safeUrl(u) {
+                try { var x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (e) { return ''; }
+            }
+            function mapQuery(ev) { return [ev.venue_name, ev.address].filter(Boolean).join(', '); }
+
+            function buildEvent(ev) {
+                var card = el('section', 'paper ev rise');
+                var inner = el('div', 'inner');
+                inner.appendChild(el('h3', 'serif', ev.title));
+                var date = formatDate(ev.event_date);
+                if (date) inner.appendChild(el('div', 'date', date));
+                if (ev.time_text) inner.appendChild(el('div', 'time', ev.time_text));
+                if (ev.venue_name) inner.appendChild(el('div', 'venue', ev.venue_name));
+                if (ev.address) inner.appendChild(el('div', 'addr', ev.address));
+                var q = mapQuery(ev);
+                if (q) {
+                    var box = el('div', 'map');
+                    var f = document.createElement('iframe');
+                    f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+                    f.title = 'Peta lokasi ' + ev.title;
+                    f.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed&z=16';
+                    box.appendChild(f); inner.appendChild(box);
+                }
+                var link = safeUrl(ev.maps_url) || (q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : '');
+                if (link) {
+                    var a = el('a', 'btn');
+                    a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                    a.appendChild(svgIcon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'));
+                    a.appendChild(el('span', '', 'Buka di Google Maps'));
+                    inner.appendChild(a);
+                }
+                if (ev.notes) inner.appendChild(el('div', 'note', ev.notes));
+                card.appendChild(inner);
+                return card;
+            }
+
+            function render(data) {
+                var s = data.settings || {};
+                var one = s.person_one_name || '', two = s.person_two_name || '';
+                var couple = [one, two].filter(Boolean).join(' & ');
+                document.title = data.guest_name ? 'Undangan untuk ' + data.guest_name : (s.title || 'Undangan');
+
+                // 1. Sampul + nama tamu
+                var hero = el('section', 'paper arch rise');
+                if (s.cover_photo_path) {
+                    var img = document.createElement('img');
+                    img.className = 'cover-photo'; img.alt = ''; img.id = 'cover-photo';
+                    img.src = SB.url + '/storage/v1/object/public/announcement-photos/' + s.cover_photo_path.split('/').map(encodeURIComponent).join('/');
+                    hero.appendChild(img);
+                }
+                var hi = el('div', 'inner');
+                hi.appendChild(el('div', 'kicker', 'Dengan hormat'));
+                hi.appendChild(el('h1', 'title script', s.title || 'Undangan'));
+                hi.appendChild(rule());
+                if (data.guest_name) {
+                    hi.appendChild(el('div', 'to-label', 'Kepada Yth.'));
+                    hi.appendChild(el('div', 'to-name serif', data.guest_name));
+                    hi.appendChild(rule());
+                }
+                if (s.opening_text) hi.appendChild(el('p', 'body-text', s.opening_text));
+                hero.appendChild(hi); app.appendChild(hero);
+
+                // 2. Mempelai
+                if (one || two) {
+                    var cp = el('section', 'paper rise'); cp.style.marginTop = '1rem';
+                    var ci = el('div', 'inner');
+                    if (one) { ci.appendChild(el('div', 'person serif', one)); if (s.person_one_parents) ci.appendChild(el('p', 'parents', s.person_one_parents)); }
+                    if (one && two) ci.appendChild(el('div', 'amp script', '&'));
+                    if (two) { ci.appendChild(el('div', 'person serif', two)); if (s.person_two_parents) ci.appendChild(el('p', 'parents', s.person_two_parents)); }
+                    cp.appendChild(ci); app.appendChild(cp);
+                }
+
+                // 3. Jadwal acara
+                var events = data.events || [];
+                if (events.length) {
+                    app.appendChild(el('h2', 'section-title script rise', 'Jadwal Acara'));
+                    events.forEach(function (ev) { app.appendChild(buildEvent(ev)); });
+                }
+
+                // 4. Penutup
+                var close = el('section', 'closing rise'); close.style.marginTop = '2rem';
+                if (s.closing_text) close.appendChild(el('p', '', s.closing_text));
+                if (couple) close.appendChild(el('div', 'sign script', couple));
+                app.appendChild(close);
+            }
+
+            function message(title, text, withRetry) {
+                var wrap = el('div', 'msg');
+                var p = el('div', 'paper arch');
+                var i = el('div', 'inner');
+                i.appendChild(el('h2', 'serif', title));
+                i.appendChild(el('p', '', text));
+                if (withRetry) {
+                    var b = el('a', 'btn'); b.href = location.href; b.appendChild(el('span', '', 'Coba lagi'));
+                    i.appendChild(b);
+                }
+                p.appendChild(i); wrap.appendChild(p); app.appendChild(wrap);
+            }
+
+            var revealed = false;
+            function reveal() {
+                if (revealed) return; revealed = true;
+                document.body.classList.remove('loading');
+                var gate = document.getElementById('gate');
+                if (gate) { gate.classList.add('hide'); setTimeout(function () { gate.remove(); }, 350); }
+            }
+            function whenReady() {
+                var waits = [];
+                if (document.fonts && document.fonts.load) {
+                    waits.push(Promise.all([
+                        document.fonts.load('400 1em "Great Vibes"'),
+                        document.fonts.load('600 1em "Cormorant Garamond"'),
+                        document.fonts.load('400 1em "Poppins"')
+                    ]).catch(function () {}));
+                }
+                var photo = document.getElementById('cover-photo');
+                if (photo && !photo.complete) {
+                    waits.push(new Promise(function (res) {
+                        photo.addEventListener('load', res, { once: true });
+                        photo.addEventListener('error', res, { once: true });
+                    }));
+                }
+                return Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 1500); })]);
+            }
+
+            setTimeout(reveal, 5000);
+            (window.__inv || Promise.reject(new Error('no-request')))
+                .then(function (data) {
+                    if (!data || data.found === false) {
+                        message('Undangan tidak ditemukan', 'Tautan ini tidak valid atau sudah berubah. Mohon minta tautan terbaru dari pengundang.', false);
+                    } else {
+                        render(data);
+                    }
+                })
+                .catch(function () {
+                    message('Gagal memuat undangan', 'Periksa koneksi internet Anda, lalu coba lagi.', true);
+                })
+                .then(whenReady)
+                .then(reveal);
+        })();
+    </script>
+</body>
+</html>
