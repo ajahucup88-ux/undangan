@@ -11,7 +11,7 @@ create table if not exists public.invitation_settings (
     opening_text text not null default 'Dengan segala kerendahan hati, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pertunangan kami.',
     closing_text text not null default 'Merupakan kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Terima kasih.',
     cover_photo_path text,
-    wa_template text not null default E'Kepada Yth. {nama}\n\nDengan hormat, kami mengundang Anda ke acara pertunangan kami. Detail undangan dapat dibuka di tautan berikut:\n{link}\n\nTerima kasih.',
+    wa_template text not null default E'Kepada Yth. {nama}\n\nDengan hormat, kami mengundang Anda ke acara Syukuran kami. Detail undangan dapat dibuka di tautan berikut:\n{link}\n\nTerima kasih.',
     updated_at timestamptz not null default now()
 );
 
