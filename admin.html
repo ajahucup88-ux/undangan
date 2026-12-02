@@ -164,7 +164,7 @@
                         <p class="hint" style="margin:0">Tidak tampil di undangan. Ini teks yang terkirim saat tombol WhatsApp di daftar tamu ditekan.</p>
                         <label class="f" for="s-wa" style="display:none">Pesan WhatsApp</label>
                         <textarea class="in" id="s-wa" rows="6" maxlength="1200" aria-label="Pesan WhatsApp" style="margin-top:.6rem"></textarea>
-                        <p class="hint" style="margin:.35rem 0 0">Gunakan <b>{nama}</b> untuk nama tamu dan <b>{link}</b> untuk link undangannya.</p>
+                        <p class="hint" style="margin:.35rem 0 0">Gunakan <b>{nama}</b> untuk nama tamu, <b>{link}</b> untuk link undangannya, dan <b>{pasangan}</b> untuk nama pasangan (otomatis tebal dan huruf besar). Jika {pasangan} tidak dipakai, nama pasangan otomatis ditambahkan di bawah baris pertama.</p>
                     </div>
 
                     <div class="actions"><button class="btn" id="settings-save" type="submit">Simpan</button></div>
@@ -451,7 +451,16 @@
         function waMessage(g) {
             let tpl = (state.settings && state.settings.wa_template) || 'Kepada Yth. {nama}\n\n{link}';
             if (!tpl.includes('{link}')) tpl += '\n\n{link}'; // jaga-jaga: link tamu selalu ikut terkirim
-            return tpl.split('{nama}').join(g.name).split('{link}').join(guestLink(g));
+            // Nama pasangan ditulis tebal (*...*) dan huruf besar di WhatsApp. Jika templat belum memuat {pasangan},
+            // baris nama pasangan disisipkan otomatis setelah paragraf pertama (baris "Kepada Yth.").
+            const st = state.settings || {};
+            const couple = [st.person_one_name, st.person_two_name].map(x => (x || '').trim()).filter(Boolean).join(' & ').toUpperCase();
+            const coupleLine = couple ? '*' + couple + '*' : '';
+            if (!tpl.includes('{pasangan}') && coupleLine) {
+                const i = tpl.indexOf('\n\n');
+                tpl = i >= 0 ? tpl.slice(0, i) + '\n\n{pasangan}' + tpl.slice(i) : '{pasangan}\n\n' + tpl;
+            }
+            return tpl.split('{pasangan}').join(coupleLine).split('{nama}').join(g.name).split('{link}').join(guestLink(g));
         }
         function guestRow(g) {
             const nameEl = h('div', { class: 'g-name' }, g.name, g.sent_at ? h('span', { class: 'badge' }, 'Terkirim') : null);
