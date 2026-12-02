@@ -77,10 +77,6 @@
             <div class="wrap">
                 <div class="row">
                     <h1 class="serif">Admin Undangan</h1>
-                    <div class="row" style="gap:.5rem">
-                        <a class="btn ghost sm" href="/" target="_blank" rel="noopener">Lihat undangan</a>
-                        <button class="btn ghost sm" id="logout-btn" type="button">Keluar</button>
-                    </div>
                 </div>
                 <nav class="tabs" aria-label="Menu">
                     <button class="tab on" data-tab="info" type="button">Info undangan</button>
@@ -95,7 +91,7 @@
             <section id="tab-info">
                 <form id="settings-form" class="card">
                     <h2 class="serif">Isi undangan</h2>
-                    <p class="hint">Urutannya sama dengan tampilan undangan, dari atas ke bawah. Klik <b>Lihat undangan</b> di atas untuk memeriksa hasilnya setelah menyimpan.</p>
+                    <p class="hint">Urutannya sama dengan tampilan undangan, dari atas ke bawah.</p>
 
                     <!-- 1. SAMPUL -->
                     <div class="sec">
@@ -202,6 +198,9 @@
                     <div id="guests-list"></div>
                 </div>
             </section>
+
+            <!-- Tombol keluar di paling bawah, tampil di semua tab -->
+            <button class="btn" id="logout-btn" type="button" style="width:100%;min-height:3rem;margin-top:1.5rem;font-size:14px">Keluar</button>
         </main>
     </div>
 
