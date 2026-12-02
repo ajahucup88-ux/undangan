@@ -61,7 +61,22 @@
         }
         #gate.hide { opacity: 0; pointer-events: none; }
         #gate svg { width: 5.25rem; height: 5.25rem; }
-        .wrap { max-width: 28rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+        .wrap { position: relative; z-index: 1; max-width: 28rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+        /* Latar botani + daun jatuh. Semua lapisan tidak bisa disentuh (pointer-events: none). */
+        #bg, .fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        #bg { z-index: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.38) 100%); }
+        #leaves-back { z-index: 0; }
+        #leaves-front { z-index: 5; }
+        .branch-pos { position: absolute; width: min(82vw, 460px); }
+        .branch-pos.tl { top: -3%; left: -9%; }
+        .branch-pos.br { bottom: -4%; right: -11%; transform: rotate(180deg); }
+        .branch-pos svg { display: block; width: 100%; height: auto; overflow: visible; will-change: transform; animation: sway 12s ease-in-out infinite alternate; }
+        .branch-pos.tl svg { transform-origin: 0 0; }
+        .branch-pos.br svg { transform-origin: 0 0; animation-duration: 15s; animation-delay: -6s; }
+        @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.6deg); } }
+        .bokeh { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(230,201,133,.30), rgba(230,201,133,0) 68%); will-change: transform, opacity; animation: drift var(--d) ease-in-out infinite alternate; }
+        @keyframes drift { from { transform: translate3d(0,0,0) scale(1); opacity: .35; } to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.18); opacity: .85; } }
+        @media (prefers-reduced-motion: reduce) { .branch-pos svg, .bokeh { animation: none; } }
         .script { font-family: 'Great Vibes', 'Cormorant Garamond', cursive; font-weight: 400; }
         .serif { font-family: 'Cormorant Garamond', serif; }
         .gold { color: #D4AF62; }
@@ -129,7 +144,10 @@
             <path d="M48 7l5 8-5 8-5-8z" fill="#D4AF62"/>
         </svg>
     </div>
+    <div id="bg" aria-hidden="true"></div>
+    <canvas id="leaves-back" class="fx" aria-hidden="true"></canvas>
     <main id="app" class="wrap"></main>
+    <canvas id="leaves-front" class="fx" aria-hidden="true"></canvas>
 
     <script>
         (function () {
@@ -272,6 +290,7 @@
             function reveal() {
                 if (revealed) return; revealed = true;
                 document.body.classList.remove('loading');
+                if (window.__startFx) window.__startFx();
                 var gate = document.getElementById('gate');
                 if (gate) { gate.classList.add('hide'); setTimeout(function () { gate.remove(); }, 350); }
             }
@@ -308,6 +327,152 @@
                 })
                 .then(whenReady)
                 .then(reveal);
+        })();
+    </script>
+
+    <script>
+        /* Latar botani (ranting + cahaya lembut) dan animasi daun jatuh.
+           Tanpa gambar eksternal. Berhenti saat tab tersembunyi, dan dimatikan jika perangkat meminta gerak dikurangi. */
+        (function () {
+            var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+            /* ---------- Latar: ranting zaitun + bokeh ---------- */
+            function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+            function branchSVG(seed) {
+                var r = mulberry(seed), W = 440, H = 380;
+                var p0 = { x: -10, y: -10 }, p1 = { x: W * 0.72, y: H * 0.04 }, p2 = { x: W * 0.88, y: H * 0.92 };
+                function pt(t) { var u = 1 - t; return { x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x, y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y }; }
+                function ang(t) { var u = 1 - t; return Math.atan2(2 * u * (p1.y - p0.y) + 2 * t * (p2.y - p1.y), 2 * u * (p1.x - p0.x) + 2 * t * (p2.x - p1.x)); }
+                function leaf(x, y, a, L, fill) {
+                    var d = 'M0 0 C' + (L * .25).toFixed(1) + ' ' + (-L * .30).toFixed(1) + ' ' + (L * .72).toFixed(1) + ' ' + (-L * .28).toFixed(1) + ' ' + L.toFixed(1) + ' 0 C' +
+                        (L * .72).toFixed(1) + ' ' + (L * .28).toFixed(1) + ' ' + (L * .25).toFixed(1) + ' ' + (L * .30).toFixed(1) + ' 0 0Z';
+                    return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(1) + ')">' +
+                        '<path d="' + d + '" fill="' + fill + '" stroke="rgba(230,201,133,.30)" stroke-width=".8"/>' +
+                        '<path d="M0 0 L' + (L * .9).toFixed(1) + ' 0" stroke="rgba(230,201,133,.26)" stroke-width=".7" fill="none"/></g>';
+                }
+                var out = '<path d="M' + p0.x + ' ' + p0.y + ' Q' + p1.x + ' ' + p1.y + ' ' + p2.x + ' ' + p2.y + '" fill="none" stroke="rgba(230,201,133,.46)" stroke-width="1.8" stroke-linecap="round"/>';
+                var side = 1;
+                for (var t = 0.1; t < 0.99; t += 0.052) {
+                    var p = pt(t), L = (58 - 30 * t) * (0.85 + r() * 0.3), a = ang(t) + side * (0.85 + r() * 0.35);
+                    var fill = r() < 0.16 ? 'rgba(212,175,98,.26)' : 'rgba(129,151,135,' + (0.20 + r() * 0.16).toFixed(2) + ')';
+                    out += leaf(p.x, p.y, a, L, fill);
+                    if (r() < 0.2) { var b = pt(Math.min(1, t + 0.02)); out += '<circle cx="' + (b.x - side * 5).toFixed(1) + '" cy="' + (b.y + side * 7).toFixed(1) + '" r="3.4" fill="rgba(212,175,98,.4)"/>'; }
+                    side = -side;
+                }
+                var e = pt(1); out += leaf(e.x, e.y, ang(1), 40, 'rgba(129,151,135,.30)');
+                return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + out + '</svg>';
+            }
+            (function buildBackdrop() {
+                var bg = document.getElementById('bg'); if (!bg) return;
+                [['tl', 11], ['br', 29]].forEach(function (c) {
+                    var d = document.createElement('div'); d.className = 'branch-pos ' + c[0]; d.innerHTML = branchSVG(c[1]); bg.appendChild(d);
+                });
+                var r = mulberry(7);
+                for (var i = 0; i < 8; i++) {
+                    var b = document.createElement('div'), sz = 70 + r() * 130; b.className = 'bokeh';
+                    b.style.cssText = 'width:' + sz.toFixed(0) + 'px;height:' + sz.toFixed(0) + 'px;left:' + (r() * 100).toFixed(1) + '%;top:' + (r() * 100).toFixed(1) + '%;' +
+                        '--dx:' + ((r() - .5) * 90).toFixed(0) + 'px;--dy:' + ((r() - .5) * 90).toFixed(0) + 'px;--d:' + (14 + r() * 16).toFixed(1) + 's;animation-delay:-' + (r() * 20).toFixed(1) + 's';
+                    bg.appendChild(b);
+                }
+            })();
+
+            /* ---------- Daun jatuh ---------- */
+            var cvB = document.getElementById('leaves-back'), cvF = document.getElementById('leaves-front');
+            if (!cvB || !cvF || !cvB.getContext) return;
+            var ctxB = cvB.getContext('2d'), ctxF = cvF.getContext('2d');
+            var SHAPE = new Path2D('M0 -1 C0.58 -0.62 0.64 0.3 0 1 C-0.64 0.3 -0.58 -0.62 0 -1Z');
+            var HALF = new Path2D('M0 -1 C0.58 -0.62 0.64 0.3 0 1Z');
+            var RIB = new Path2D('M0 -0.92 L0 1.12');
+            var STEM = new Path2D('M0 1 L0 1.3');
+            var VEINS = new Path2D();
+            [-0.55, -0.2, 0.15, 0.5].forEach(function (k) {
+                var w = 0.56 * (1 - k * k);
+                VEINS.moveTo(0, k + 0.12); VEINS.lineTo(w, k - 0.2);
+                VEINS.moveTo(0, k + 0.12); VEINS.lineTo(-w, k - 0.2);
+            });
+            var PAL = [
+                { t: '#5F7D64', u: '#93AB97', w: 40 }, { t: '#3F5E48', u: '#7A957F', w: 24 },
+                { t: '#9DB3A0', u: '#CBD8CC', w: 20 }, { t: '#C9A455', u: '#EBD08C', w: 16 }
+            ];
+            function pickPal() { var x = Math.random() * 100, a = 0; for (var i = 0; i < PAL.length; i++) { a += PAL[i].w; if (x < a) return i; } return 0; }
+            function rnd(a, b) { return a + Math.random() * (b - a); }
+
+            var W = 0, H = 0, dpr = 1, leaves = [], started = false, running = false, raf = 0, last = 0;
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+                [cvB, cvF].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+                leaves.forEach(function (l) { if (l.x > W + 60) l.x = rnd(0, W); });
+            }
+            function make(front, initial) {
+                var l = {
+                    front: front, pal: pickPal(),
+                    size: front ? rnd(19, 33) : rnd(10, 20),
+                    vy: front ? rnd(52, 92) : rnd(24, 44),
+                    amp: rnd(16, 46), sf: rnd(0.5, 1.1), sp: rnd(0, 6.28),
+                    ff: rnd(0.9, 2.2), flip: rnd(0, 6.28), base: rnd(0, 6.28),
+                    alpha: front ? rnd(0.86, 0.96) : rnd(0.5, 0.78), x: 0, y: 0, angle: 0, xv: 0
+                };
+                l.x = rnd(-20, W + 20);
+                l.y = initial ? rnd(-H * 0.2, H * 0.95) : -l.size * 2.4 - rnd(0, H * 0.35);
+                return l;
+            }
+            function build() {
+                var n = Math.max(9, Math.min(20, Math.round(W * H / 34000)));
+                if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) n = Math.round(n * 0.6);
+                var nf = Math.max(3, Math.round(n * 0.28)); leaves = [];
+                for (var i = 0; i < n; i++) leaves.push(make(i < nf, true));
+            }
+            function wind(t) { var g = Math.max(0, Math.sin(t * 0.09)); return 6 * Math.sin(t * 0.21) + 4 * Math.sin(t * 0.53 + 1.7) + 26 * g * g * g * g; }
+
+            function step(dt, t) {
+                var w = wind(t);
+                for (var i = 0; i < leaves.length; i++) {
+                    var l = leaves[i], c = Math.cos(l.flip);
+                    l.flip += l.ff * dt; l.sp += l.sf * dt;
+                    /* menghadap datar menahan udara (jatuh lebih lambat), menyamping meluncur lebih cepat */
+                    l.y += l.vy * (1.18 - 0.58 * Math.abs(c)) * dt;
+                    l.xv = w * (l.front ? 1.25 : 0.8) + l.amp * l.sf * Math.cos(l.sp);
+                    l.x += l.xv * dt;
+                    l.angle = l.base * 0.25 + Math.max(-0.9, Math.min(0.9, l.xv * 0.013)) + 0.35 * Math.sin(l.flip * 0.5);
+                    if (l.x < -50) l.x = W + 50; else if (l.x > W + 50) l.x = -50;
+                    if (l.y > H + l.size * 2.6) { var n = make(l.front, false); n.x = rnd(0, W); leaves[i] = n; }
+                }
+            }
+            function drawLeaf(ctx, l) {
+                var s = Math.cos(l.flip), sa = Math.abs(s), sx = (s < 0 ? -1 : 1) * Math.max(sa, 0.09), c = PAL[l.pal];
+                ctx.save();
+                ctx.translate(l.x, l.y); ctx.rotate(l.angle); ctx.scale(l.size * sx * 0.72, l.size);
+                ctx.globalAlpha = l.alpha * (0.78 + 0.22 * sa);
+                ctx.fillStyle = s > 0 ? c.t : c.u; ctx.fill(SHAPE);
+                ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fill(HALF);
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 0.03; ctx.stroke(VEINS);
+                ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 0.045; ctx.stroke(RIB);
+                ctx.strokeStyle = c.t; ctx.lineWidth = 0.07; ctx.stroke(STEM);
+                ctx.restore();
+            }
+            function draw() {
+                ctxB.setTransform(dpr, 0, 0, dpr, 0, 0); ctxF.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctxB.clearRect(0, 0, W, H); ctxF.clearRect(0, 0, W, H);
+                for (var i = 0; i < leaves.length; i++) {
+                    var l = leaves[i], ctx = l.front ? ctxF : ctxB;
+                    drawLeaf(ctx, l);
+                }
+            }
+            function frame(ts) {
+                raf = requestAnimationFrame(frame);
+                var t = ts / 1000, dt = last ? Math.min(0.05, t - last) : 0.016; last = t;
+                step(dt, t); draw();
+            }
+            function play() { if (running || reduce) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
+            function stop() { running = false; cancelAnimationFrame(raf); }
+
+            window.__startFx = function () {
+                if (started || reduce) return; started = true;
+                resize(); build(); play();
+                window.addEventListener('resize', resize);
+                document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
+            };
         })();
     </script>
 </body>
