@@ -448,7 +448,7 @@
             return { error: { message: 'Gagal membuat link unik.' } };
         }
         function waMessage(g) {
-            const tpl = (state.settings && state.settings.wa_template) || 'Kepada Yth. {nama}\n\n{link}';
+            let tpl = (state.settings && state.settings.wa_template) || 'Kepada Yth. {nama}\n\n{link}';
             if (!tpl.includes('{link}')) tpl += '\n\n{link}'; // jaga-jaga: link tamu selalu ikut terkirim
             return tpl.split('{nama}').join(g.name).split('{link}').join(guestLink(g));
         }
