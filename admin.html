@@ -184,7 +184,7 @@
             <section id="tab-guests" hidden>
                 <form id="guest-form" class="card">
                     <h2 class="serif">Tambah tamu</h2>
-                    <p class="hint">Link dibuat dari nama tamu, misalnya "Bapak Ahmad &amp; Keluarga" menjadi <b>/bapak-ahmad-keluarga</b>. Nama ini tampil di kotak "Kepada Yth." pada sampul undangan.</p>
+                    <p class="hint">Link dibuat dari nama tamu, misalnya "Bapak Ahmad &amp; Keluarga" menjadi <b>/?to=bapak-ahmad-keluarga</b>. Nama ini tampil di kotak "Kepada Yth." pada sampul undangan.</p>
                     <div class="grid2">
                         <div><label class="f" for="g-name" style="margin-top:0">Nama tamu</label><input class="in" id="g-name" required maxlength="120" placeholder="Bapak Ahmad &amp; Keluarga"></div>
                         <div><label class="f" for="g-phone" style="margin-top:0">Nomor WhatsApp (opsional)</label><input class="in" id="g-phone" inputmode="tel" maxlength="20" placeholder="0812xxxxxxx"></div>
@@ -237,7 +237,7 @@
             clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
         }
         function baseUrl() { return /^https?:$/.test(location.protocol) ? location.origin : FALLBACK_BASE_URL; }
-        function guestLink(g) { return baseUrl() + '/' + g.slug; }
+        function guestLink(g) { return baseUrl() + '/?to=' + g.slug; }
         function slugify(name) {
             return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
                 .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/g, '');
@@ -458,7 +458,7 @@
                 g.phone ? h('div', { class: 'g-link' }, 'WA: +' + g.phone) : null);
             const copy = h('button', { class: 'btn ghost sm', type: 'button' }, 'Salin link');
             const wa = h('button', { class: 'btn sm', type: 'button' }, 'Kirim WhatsApp');
-            const open = h('a', { class: 'btn ghost sm', href: '/' + g.slug, target: '_blank', rel: 'noopener' }, 'Lihat');
+            const open = h('a', { class: 'btn ghost sm', href: '/?to=' + g.slug, target: '_blank', rel: 'noopener' }, 'Lihat');
             const edit = h('button', { class: 'btn ghost sm', type: 'button' }, 'Ubah');
             const del = h('button', { class: 'btn danger sm', type: 'button' }, 'Hapus');
             copy.addEventListener('click', async () => toast((await copyText(guestLink(g))) ? 'Link disalin.' : 'Gagal menyalin link.'));

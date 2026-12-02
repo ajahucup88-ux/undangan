@@ -25,6 +25,14 @@
             try { rest = decodeURIComponent(rest); } catch (e) {}
             rest = rest.toLowerCase();
             window.__slug = (rest === '' || rest === 'index') ? '' : rest;
+            /* Link pribadi bentuk baru: /?to=nama-tamu. Halaman utama berstatus 200, jadi kartu pratinjau WhatsApp (foto) tampil.
+               Bentuk lama /nama-tamu tetap berfungsi. */
+            if (!window.__slug) {
+                try {
+                    var to = new URLSearchParams(location.search).get('to');
+                    if (to) window.__slug = to.trim().toLowerCase().slice(0, 80);
+                } catch (e) {}
+            }
             window.__SB = { url: SUPABASE_URL, key: SUPABASE_KEY };
             if (rest === 'admin') { location.replace('/admin.html' + location.search + location.hash); return; }
             window.__inv = fetch(SUPABASE_URL + '/rest/v1/rpc/get_invitation', {
