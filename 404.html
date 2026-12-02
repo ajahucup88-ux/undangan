@@ -114,7 +114,13 @@
         .ev .time { font-size: 13px; color: #5C6E57; margin-top: .15rem; }
         .ev .venue { margin-top: .9rem; font-weight: 600; font-size: 14px; }
         .ev .addr { font-size: 12.5px; line-height: 1.7; color: #5C6E57; margin-top: .15rem; white-space: pre-line; }
-        .ev .note { font-size: 12.5px; line-height: 1.7; color: #263C2E; margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed rgba(129,151,135,.6); white-space: pre-line; }
+        /* Catatan acara (mis. "DC: PASTEL"): kotak emas lembut agar langsung terbaca. */
+        .ev .note {
+            margin-top: 1rem; padding: .8rem 1rem; border-radius: .9rem; white-space: pre-line;
+            font-size: 15px; line-height: 1.6; font-weight: 600; letter-spacing: .06em; color: #1B2D21;
+            background: linear-gradient(135deg, rgba(212,175,98,.20), rgba(230,201,133,.32));
+            border: 1px solid rgba(212,175,98,.75);
+        }
         .map { margin-top: 1rem; border-radius: 1rem; overflow: hidden; border: 1px solid rgba(129,151,135,.45); background: #E4ECE6; }
         .map iframe { display: block; width: 100%; height: 12rem; border: 0; }
         .btn {
