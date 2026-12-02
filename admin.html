@@ -322,6 +322,8 @@
         }
         $('settings-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const wa = $('s-wa').value;
+            if (!wa.includes('{link}') || !wa.includes('{nama}')) { toast('Pesan WhatsApp harus memuat {nama} dan {link}, jangan diganti dengan nama atau alamat tertentu.'); return; }
             const btn = $('settings-save'); btn.disabled = true;
             const { error } = await sb.from('invitation_settings').update({
                 title: $('s-title').value.trim(), person_one_name: $('s-one').value.trim(), person_two_name: $('s-two').value.trim(),
@@ -447,6 +449,7 @@
         }
         function waMessage(g) {
             const tpl = (state.settings && state.settings.wa_template) || 'Kepada Yth. {nama}\n\n{link}';
+            if (!tpl.includes('{link}')) tpl += '\n\n{link}'; // jaga-jaga: link tamu selalu ikut terkirim
             return tpl.split('{nama}').join(g.name).split('{link}').join(guestLink(g));
         }
         function guestRow(g) {
