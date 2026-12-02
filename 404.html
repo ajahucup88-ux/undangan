@@ -89,9 +89,9 @@
         .to-name { font-size: clamp(1.6rem, 7.5vw, 2rem); font-weight: 600; line-height: 1.15; color: #263C2E; overflow-wrap: anywhere; }
         .to-name.placeholder { color: #819787; font-weight: 500; }
         .body-text { font-size: 13.5px; line-height: 1.9; color: #263C2E; white-space: pre-line; text-wrap: pretty; }
-        .person { font-size: clamp(2rem, 10vw, 2.5rem); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+        .person { font-size: clamp(3.4rem, 17.5vw, 4.6rem); line-height: 1.15; color: #263C2E; overflow-wrap: break-word; }
         .parents { font-size: 12.5px; line-height: 1.7; color: #5C6E57; margin: .3rem 0 0; white-space: pre-line; }
-        .amp { font-size: 2.2rem; line-height: 1; color: #D4AF62; margin: .6rem 0; }
+        .amp { font-size: clamp(2.6rem, 12vw, 3.4rem); line-height: 1; color: #D4AF62; margin: .35rem 0; }
         .section-title { font-size: clamp(2.3rem, 11vw, 2.8rem); text-align: center; margin: 2.5rem 0 1rem; color: #F6F3E8; }
         .ev { margin-bottom: 1rem; }
         .ev h3 { font-size: 1.7rem; font-weight: 600; margin: 0; line-height: 1.1; }
@@ -235,9 +235,9 @@
                     var cp = el('section', 'paper rise'); cp.style.marginTop = '1rem';
                     var ci = el('div', 'inner');
                     ci.appendChild(el('div', 'kicker couple-kicker', 'Yang berbahagia'));
-                    if (one) { ci.appendChild(el('div', 'person serif', one)); if (s.person_one_parents) ci.appendChild(el('p', 'parents', s.person_one_parents)); }
+                    if (one) { ci.appendChild(el('div', 'person script', one)); if (s.person_one_parents) ci.appendChild(el('p', 'parents', s.person_one_parents)); }
                     if (one && two) ci.appendChild(el('div', 'amp script', '&'));
-                    if (two) { ci.appendChild(el('div', 'person serif', two)); if (s.person_two_parents) ci.appendChild(el('p', 'parents', s.person_two_parents)); }
+                    if (two) { ci.appendChild(el('div', 'person script', two)); if (s.person_two_parents) ci.appendChild(el('p', 'parents', s.person_two_parents)); }
                     cp.appendChild(ci); app.appendChild(cp);
                 }
 
